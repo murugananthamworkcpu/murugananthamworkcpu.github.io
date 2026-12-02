@@ -1,658 +1,571 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Muruganantham M — Embedded Systems & STB Developer</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;600&family=Inter:wght@300;400;600;700;900&display=swap" rel="stylesheet" />
-  <style>
-    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
-    :root {
-      --bg: #0a0a0f;
-      --surface: #12121a;
-      --border: #1e1e2e;
-      --text: #e0e0e8;
-      --text-dim: #6b6b80;
-      --neon-cyan: #00f0ff;
-      --neon-pink: #ff2d95;
-      --neon-purple: #a855f7;
-      --neon-green: #39ff14;
-      --gradient-main: linear-gradient(135deg, var(--neon-cyan), var(--neon-purple), var(--neon-pink));
-    }
-    html { scroll-behavior: smooth; }
-    body {
-      font-family: 'Inter', sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      overflow-x: hidden;
-      line-height: 1.6;
-    }
-    ::selection { background: var(--neon-purple); color: #fff; }
-    a { color: var(--neon-cyan); text-decoration: none; transition: .2s; }
-    a:hover { color: var(--neon-pink); text-shadow: 0 0 12px var(--neon-pink); }
-    #matrix { position: fixed; inset: 0; z-index: 0; opacity: .07; pointer-events: none; }
-    nav {
-      position: fixed; top: 0; width: 100%; z-index: 100;
-      backdrop-filter: blur(14px);
-      background: rgba(10,10,15,.75);
-      border-bottom: 1px solid var(--border);
-      display: flex; align-items: center; justify-content: space-between;
-      padding: .9rem 2.5rem;
-    }
-    .nav-logo {
-      font-family: 'Fira Code', monospace; font-weight: 700; font-size: 1.15rem;
-      background: var(--gradient-main); -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-    }
-    .nav-links { display: flex; gap: 1.8rem; list-style: none; }
-    .nav-links a {
-      font-size: .88rem; color: var(--text-dim); font-weight: 500; letter-spacing: .3px;
-      position: relative; padding-bottom: 2px;
-    }
-    .nav-links a::after {
-      content: ''; position: absolute; left: 0; bottom: -2px; width: 0; height: 2px;
-      background: var(--neon-cyan); transition: .3s;
-    }
-    .nav-links a:hover { color: var(--text); }
-    .nav-links a:hover::after { width: 100%; }
-    section { position: relative; z-index: 1; padding: 5rem 2rem; max-width: 1100px; margin: auto; }
-    .section-title {
-      font-size: 1.6rem; font-weight: 700; margin-bottom: .4rem;
-      display: flex; align-items: center; gap: .6rem;
-    }
-    .section-title .accent { color: var(--neon-cyan); }
-    .section-sub { color: var(--text-dim); font-size: .92rem; margin-bottom: 2.5rem; }
-    #hero {
-      min-height: 100vh; display: flex; flex-direction: column; justify-content: center;
-      align-items: center; text-align: center; padding-top: 5rem;
-    }
-    .hero-avatar {
-      width: 160px; height: 160px; border-radius: 50%;
-      border: 3px solid var(--neon-cyan);
-      box-shadow: 0 0 30px rgba(0,240,255,.3), 0 0 60px rgba(0,240,255,.1);
-      margin-bottom: 1.5rem; object-fit: cover;
-      animation: pulse-glow 3s ease-in-out infinite;
-    }
-    @keyframes pulse-glow {
-      0%,100% { box-shadow: 0 0 20px rgba(0,240,255,.25); }
-      50% { box-shadow: 0 0 40px rgba(0,240,255,.5), 0 0 80px rgba(168,85,247,.2); }
-    }
-    .hero-name {
-      font-size: clamp(2.2rem, 6vw, 3.8rem); font-weight: 900;
-      background: var(--gradient-main); -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-      margin-bottom: .5rem;
-    }
-    .hero-tagline {
-      font-size: clamp(.95rem, 2.5vw, 1.25rem); color: var(--text-dim); max-width: 680px;
-      margin-bottom: 1rem;
-    }
-    .typing-wrapper {
-      font-family: 'Fira Code', monospace; font-size: .95rem; color: var(--neon-green);
-      margin-bottom: 2rem; min-height: 1.6em;
-    }
-    .typing-cursor { animation: blink .7s step-end infinite; }
-    @keyframes blink { 50% { opacity: 0; } }
-    .hero-buttons { display: flex; gap: 1rem; flex-wrap: wrap; justify-content: center; }
-    .btn {
-      padding: .7rem 1.6rem; border-radius: 8px; font-weight: 600; font-size: .9rem;
-      border: none; cursor: pointer; transition: .25s; display: inline-flex; align-items: center; gap: .5rem;
-    }
-    .btn-primary {
-      background: var(--neon-cyan); color: var(--bg);
-      box-shadow: 0 0 20px rgba(0,240,255,.3);
-    }
-    .btn-primary:hover { box-shadow: 0 0 30px rgba(0,240,255,.5); transform: translateY(-2px); }
-    .btn-outline { background: transparent; color: var(--text); border: 1.5px solid var(--border); }
-    .btn-outline:hover { border-color: var(--neon-purple); color: var(--neon-purple); }
-    .about-grid { display: grid; grid-template-columns: 1.3fr 1fr; gap: 2.5rem; align-items: start; }
-    .about-text p { margin-bottom: 1rem; color: var(--text-dim); font-size: .95rem; }
-    .about-text .highlight { color: var(--neon-cyan); font-weight: 600; }
-    .about-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
-    .stat-card {
-      background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
-      padding: 1.2rem; text-align: center; transition: .3s;
-    }
-    .stat-card:hover { border-color: var(--neon-cyan); transform: translateY(-3px); }
-    .stat-number {
-      font-size: 1.8rem; font-weight: 900;
-      background: var(--gradient-main); -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-    }
-    .stat-label { font-size: .75rem; color: var(--text-dim); margin-top: .2rem; }
-    .tech-grid {
-      display: grid; grid-template-columns: repeat(auto-fill, minmax(105px, 1fr)); gap: 1rem;
-    }
-    .tech-item {
-      background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
-      padding: 1.1rem .7rem; text-align: center; transition: .3s; cursor: default;
-    }
-    .tech-item:hover { border-color: var(--neon-cyan); transform: translateY(-4px) scale(1.04); }
-    .tech-icon { font-size: 1.8rem; margin-bottom: .4rem; display: block; }
-    .tech-name { font-size: .72rem; color: var(--text-dim); font-weight: 500; line-height: 1.3; }
-    .projects-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 1.5rem; }
-    .project-card {
-      background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
-      padding: 1.5rem; transition: .3s; position: relative; overflow: hidden;
-    }
-    .project-card::before {
-      content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 3px;
-      background: var(--gradient-main); transform: scaleX(0); transform-origin: left; transition: .4s;
-    }
-    .project-card:hover::before { transform: scaleX(1); }
-    .project-card:hover { border-color: var(--neon-purple); transform: translateY(-4px); }
-    .project-name { font-size: 1.05rem; font-weight: 700; margin-bottom: .6rem; display: flex; align-items: center; gap: .5rem; }
-    .project-desc { font-size: .83rem; color: var(--text-dim); margin-bottom: 1rem; line-height: 1.55; }
-    .project-highlights { list-style: none; margin-bottom: 1rem; }
-    .project-highlights li {
-      font-size: .8rem; color: var(--text-dim); padding: .25rem 0; padding-left: 1.2rem; position: relative;
-    }
-    .project-highlights li::before {
-      content: '\25B8'; position: absolute; left: 0; color: var(--neon-cyan); font-weight: 700;
-    }
-    .project-tags { display: flex; flex-wrap: wrap; gap: .4rem; margin-bottom: 1rem; }
-    .project-tag {
-      font-size: .66rem; padding: .2rem .55rem; border-radius: 20px;
-      background: rgba(0,240,255,.08); color: var(--neon-cyan); border: 1px solid rgba(0,240,255,.15);
-    }
-    .project-metric {
-      font-size: .78rem; color: var(--neon-green); font-family: 'Fira Code', monospace;
-      background: rgba(57,255,20,.06); padding: .3rem .6rem; border-radius: 6px;
-      display: inline-block; margin-top: .3rem;
-    }
-    .cas-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 1rem; }
-    .cas-card {
-      background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
-      padding: 1rem; text-align: center; transition: .3s;
-    }
-    .cas-card:hover { border-color: var(--neon-purple); transform: translateY(-3px); }
-    .cas-icon { font-size: 1.6rem; margin-bottom: .3rem; }
-    .cas-name { font-size: .78rem; font-weight: 600; }
-    .cas-sub { font-size: .68rem; color: var(--text-dim); }
-    .stats-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem; }
-    .stats-card {
-      background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
-      padding: 1.5rem; text-align: center;
-    }
-    .contribution-graph {
-      display: flex; flex-wrap: wrap; gap: 3px; justify-content: center; padding: 1rem 0;
-    }
-    .contribution-dot { width: 12px; height: 12px; border-radius: 2px; transition: .2s; }
-    .contribution-dot:hover { transform: scale(1.6); }
-    .level-0 { background: #161b22; }
-    .level-1 { background: #0e4429; }
-    .level-2 { background: #006d32; }
-    .level-3 { background: #26a641; }
-    .level-4 { background: #39d353; }
-    .timeline { position: relative; padding-left: 2.5rem; }
-    .timeline::before {
-      content: ''; position: absolute; left: 8px; top: 0; bottom: 0; width: 2px;
-      background: linear-gradient(180deg, var(--neon-cyan), var(--neon-purple), var(--neon-pink));
-    }
-    .timeline-item { position: relative; margin-bottom: 2.5rem; }
-    .timeline-dot {
-      position: absolute; left: -2.5rem; top: .3rem; width: 16px; height: 16px;
-      border-radius: 50%; border: 2px solid var(--neon-cyan); background: var(--bg);
-      box-shadow: 0 0 10px rgba(0,240,255,.4);
-    }
-    .timeline-date {
-      font-size: .75rem; color: var(--neon-cyan); font-family: 'Fira Code', monospace; margin-bottom: .3rem;
-    }
-    .timeline-title { font-size: 1.05rem; font-weight: 700; }
-    .timeline-company { color: var(--neon-purple); font-weight: 600; font-size: .9rem; }
-    .timeline-desc { color: var(--text-dim); font-size: .88rem; margin-top: .3rem; }
-    .contact-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 1rem; }
-    .contact-card {
-      background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
-      padding: 1.2rem; text-align: center; transition: .3s; cursor: pointer;
-    }
-    .contact-card:hover { border-color: var(--neon-cyan); transform: translateY(-3px); }
-    .contact-card .icon { font-size: 1.8rem; margin-bottom: .5rem; display: block; }
-    .contact-card .label { font-size: .85rem; font-weight: 600; }
-    .contact-card .value { font-size: .75rem; color: var(--text-dim); margin-top: .2rem; }
-    footer {
-      text-align: center; padding: 3rem 2rem; color: var(--text-dim); font-size: .8rem;
-      border-top: 1px solid var(--border); position: relative; z-index: 1;
-    }
-    footer .heart { color: var(--neon-pink); animation: heartbeat 1.5s infinite; display: inline-block; }
-    @keyframes heartbeat { 0%,100% { transform: scale(1); } 50% { transform: scale(1.25); } }
-    .reveal { opacity: 0; transform: translateY(30px); transition: .7s cubic-bezier(.4,0,.2,1); }
-    .reveal.visible { opacity: 1; transform: translateY(0); }
-    @media (max-width: 768px) {
-      .about-grid { grid-template-columns: 1fr; }
-      .nav-links { display: none; }
-      section { padding: 3rem 1.2rem; }
-      .projects-grid { grid-template-columns: 1fr; }
-    }
-    .particles { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
-    .particle {
-      position: absolute; border-radius: 50%; opacity: .3;
-      animation: float-up linear infinite;
-    }
-    @keyframes float-up {
-      0% { transform: translateY(100vh) scale(0); opacity: 0; }
-      10% { opacity: .3; }
-      90% { opacity: .3; }
-      100% { transform: translateY(-10vh) scale(1); opacity: 0; }
-    }
-  </style>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Muruganantham M — Senior Embedded Software Engineer (Embedded C · STB / IRD Middleware)</title>
+<meta name="description" content="Senior Embedded Software Engineer, Bangalore. 5+ years in Embedded C, Embedded Linux, RTOS and DVB-C Set-Top Box / IRD middleware on MStar, ALi and HiSilicon. CAS: Nagravision, Conax, Irdeto, VMX." />
+<meta name="keywords" content="Embedded C, Embedded Software Engineer, Embedded Linux, RTOS, eCOS, STB, Set-Top Box, IRD, DVB-C, Middleware, MStar, ALi, HiSilicon, Nagravision, Conax, Irdeto, Bangalore" />
+<meta property="og:title" content="Muruganantham M — Senior Embedded Software Engineer" />
+<meta property="og:description" content="5+ yrs Embedded C · STB / IRD Middleware · DVB-C · CAS integration · Bangalore. Open to new roles." />
+<meta property="og:image" content="https://murugananthamworkcpu.github.io/photo.jpg" />
+<meta property="og:url" content="https://murugananthamworkcpu.github.io/" />
+<meta property="og:type" content="profile" />
+<meta name="theme-color" content="#0b0d10" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Person","name":"Muruganantham M","jobTitle":"Senior Embedded Software Engineer","address":{"@type":"PostalAddress","addressLocality":"Bangalore","addressRegion":"Karnataka","addressCountry":"IN"},"email":"mailto:muruganantham07668@gmail.com","telephone":"+91-8838974696","url":"https://murugananthamworkcpu.github.io/","sameAs":["https://www.linkedin.com/in/muruganantham-m-4658b932b/","https://github.com/murugananthamworkcpu"],"knowsAbout":["Embedded C","Embedded Linux","RTOS","DVB-C","Set-Top Box Middleware","Conditional Access Systems"]}
+</script>
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#0b0d10; --panel:#12161b; --panel2:#171c22; --line:#232a33;
+  --text:#e8ebef; --dim:#8b95a3; --faint:#5a6472;
+  --amber:#ffb020; --amber-glow:rgba(255,176,32,.35);
+  --sig:#3fe0b5; --red:#ff5a5a;
+  --mono:'JetBrains Mono',ui-monospace,monospace;
+  --head:'Sora',system-ui,sans-serif;
+  --body:'Inter',system-ui,sans-serif;
+  --r:14px;
+}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:var(--body);line-height:1.6;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:radial-gradient(900px 500px at 85% -10%,rgba(255,176,32,.08),transparent 60%),
+             radial-gradient(700px 500px at -10% 40%,rgba(63,224,181,.05),transparent 60%)}
+a{color:inherit;text-decoration:none}
+::selection{background:var(--amber);color:#111}
+.wrap{max-width:1140px;margin:0 auto;padding:0 1.5rem;position:relative;z-index:1}
+.mono{font-family:var(--mono)}
+
+/* ---------- top bar ---------- */
+header{position:sticky;top:0;z-index:50;background:rgba(11,13,16,.82);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.bar{display:flex;align-items:center;justify-content:space-between;height:64px}
+.brand{display:flex;align-items:center;gap:.7rem;font-family:var(--mono);font-weight:700;font-size:.9rem;letter-spacing:.5px}
+.led-dot{width:9px;height:9px;border-radius:50%;background:var(--sig);box-shadow:0 0 10px var(--sig);animation:blink 2.4s infinite}
+@keyframes blink{0%,90%,100%{opacity:1}95%{opacity:.25}}
+nav ul{display:flex;gap:.3rem;list-style:none}
+nav a{font-family:var(--mono);font-size:.74rem;color:var(--dim);padding:.45rem .65rem;border-radius:8px;transition:.2s}
+nav a span{color:var(--faint);margin-right:.25rem}
+nav a:hover,nav a.on{color:var(--text);background:var(--panel2)}
+nav a.on span{color:var(--amber)}
+.hire{font-family:var(--mono);font-size:.78rem;font-weight:700;background:var(--amber);color:#14100a;padding:.55rem 1rem;border-radius:9px;transition:.2s;white-space:nowrap}
+.hire:hover{box-shadow:0 0 0 4px var(--amber-glow)}
+
+/* ---------- hero ---------- */
+.hero>*{min-width:0}
+.status{flex-wrap:wrap}
+.hero{padding:4.5rem 0 4rem;display:grid;grid-template-columns:1.05fr 1fr;gap:3.5rem;align-items:center}
+.status{display:inline-flex;align-items:center;gap:.55rem;font-family:var(--mono);font-size:.74rem;color:var(--sig);
+  border:1px solid rgba(63,224,181,.3);background:rgba(63,224,181,.07);padding:.38rem .8rem;border-radius:99px;margin-bottom:1.4rem}
+.status i{width:7px;height:7px;border-radius:50%;background:var(--sig);box-shadow:0 0 8px var(--sig)}
+h1{font-family:var(--head);font-size:clamp(2.4rem,5.6vw,4rem);line-height:1.02;font-weight:800;letter-spacing:-1.5px}
+h1 em{font-style:normal;color:var(--amber)}
+.role{font-family:var(--head);font-size:clamp(1.05rem,2vw,1.3rem);color:var(--text);margin:.9rem 0 .4rem;font-weight:600}
+.pitch{color:var(--dim);max-width:540px;font-size:1rem}
+.facts{display:flex;flex-wrap:wrap;gap:.5rem 1.4rem;margin:1.4rem 0 1.8rem;font-family:var(--mono);font-size:.8rem;color:var(--dim)}
+.facts b{color:var(--text);font-weight:600}
+.cta{display:flex;flex-wrap:wrap;gap:.7rem}
+.btn{display:inline-flex;align-items:center;gap:.55rem;font-weight:600;font-size:.92rem;padding:.8rem 1.2rem;border-radius:11px;border:1px solid var(--line);background:var(--panel);transition:.2s}
+.btn svg{width:17px;height:17px;flex:none}
+.btn:hover{border-color:#3a4450;transform:translateY(-2px)}
+.btn.pri{background:var(--amber);border-color:var(--amber);color:#14100a}
+.btn.pri:hover{box-shadow:0 8px 28px -6px var(--amber-glow)}
+.btn.wa:hover{border-color:#25d366;color:#25d366}
+
+/* TV + STB */
+.tvbox{position:relative}
+.tv{border-radius:18px;background:#05070a;border:10px solid #1a1f26;box-shadow:0 40px 80px -30px rgba(0,0,0,.8),inset 0 0 0 1px #000;aspect-ratio:16/10;position:relative;overflow:hidden}
+.tv::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:repeating-linear-gradient(0deg,rgba(255,255,255,.025) 0 1px,transparent 1px 3px);mix-blend-mode:screen}
+.screen{position:absolute;inset:0;background:
+  radial-gradient(120% 90% at 30% 20%,#1d2a35 0%,#0c1117 55%,#06080b 100%)}
+.mono-av{position:absolute;right:9%;top:13%;width:34%;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font-family:var(--head);font-weight:800;font-size:clamp(1.6rem,4vw,2.8rem);color:#14100a;background:linear-gradient(135deg,#ffcb66,var(--amber));box-shadow:0 0 40px var(--amber-glow)}
+.screen img{position:absolute;right:9%;top:13%;width:34%;aspect-ratio:1;border-radius:50%;object-fit:cover;object-position:50% 25%;border:3px solid rgba(255,176,32,.55);box-shadow:0 0 40px rgba(255,176,32,.25);filter:saturate(.95)}
+.osd-top{position:absolute;left:5%;top:7%;font-family:var(--mono);font-size:.68rem;color:rgba(255,255,255,.55);display:flex;gap:.9rem}
+.osd-top .rec{color:var(--red)}
+.osd-code{position:absolute;left:5%;top:20%;width:50%;font-family:var(--mono);font-size:.66rem;line-height:1.7;color:rgba(63,224,181,.75)}
+.osd-code .k{color:var(--amber)}
+.banner{position:absolute;left:4%;right:4%;bottom:6%;background:linear-gradient(180deg,rgba(20,26,33,.92),rgba(12,16,21,.96));border:1px solid rgba(255,255,255,.08);border-radius:10px;padding:.7rem .85rem;display:grid;grid-template-columns:auto 1fr;gap:.2rem .8rem;backdrop-filter:blur(4px)}
+.banner .ch{grid-row:span 3;font-family:var(--mono);font-weight:700;font-size:1.5rem;color:var(--amber);align-self:center;text-shadow:0 0 12px var(--amber-glow)}
+.banner .t{font-family:var(--head);font-weight:700;font-size:.92rem}
+.banner .n{font-family:var(--mono);font-size:.64rem;color:var(--dim)}
+.banner .n b{color:var(--sig);font-weight:600}
+.prog{height:3px;background:rgba(255,255,255,.1);border-radius:3px;overflow:hidden;margin-top:.25rem}
+.prog i{display:block;height:100%;width:72%;background:var(--amber)}
+.stb{margin:14px auto 0;width:78%;height:40px;border-radius:8px;background:linear-gradient(180deg,#1e242c,#14181e);border:1px solid #262d36;display:flex;align-items:center;justify-content:space-between;padding:0 14px;box-shadow:0 18px 30px -18px #000}
+.seg{font-family:var(--mono);font-weight:700;font-size:1.05rem;color:var(--amber);background:#0a0805;padding:2px 9px;border-radius:4px;letter-spacing:3px;text-shadow:0 0 8px var(--amber-glow)}
+.stb small{font-family:var(--mono);font-size:.58rem;color:var(--faint);letter-spacing:1px}
+.stb .pw{width:8px;height:8px;border-radius:50%;background:var(--sig);box-shadow:0 0 8px var(--sig)}
+
+/* ---------- glance strip ---------- */
+.glance{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--line);border-radius:var(--r);background:var(--panel);overflow:hidden;margin-bottom:1rem}
+.glance div{padding:1.3rem 1.4rem;border-right:1px solid var(--line)}
+.glance div:last-child{border-right:0}
+.glance b{display:block;font-family:var(--head);font-size:1.65rem;font-weight:800;color:var(--amber);line-height:1.1}
+.glance span{font-size:.82rem;color:var(--dim)}
+
+/* ---------- sections ---------- */
+section{padding:5.5rem 0 1rem;scroll-margin-top:60px}
+.sh{display:flex;align-items:baseline;gap:1rem;margin-bottom:2.2rem;flex-wrap:wrap}
+.chno{font-family:var(--mono);font-size:.78rem;color:var(--amber);border:1px solid rgba(255,176,32,.35);padding:.2rem .55rem;border-radius:6px}
+h2{font-family:var(--head);font-size:clamp(1.6rem,3vw,2.15rem);font-weight:700;letter-spacing:-.5px}
+.sh p{color:var(--dim);font-size:.92rem;flex-basis:100%}
+
+/* about */
+.about{display:grid;grid-template-columns:1.4fr 1fr;gap:2.5rem}
+.about p{color:#c3cad3;margin-bottom:1rem}
+.about p strong{color:var(--text);font-weight:600}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:1.4rem}
+.why h3{font-family:var(--mono);font-size:.75rem;letter-spacing:1px;color:var(--dim);text-transform:uppercase;margin-bottom:1rem}
+.why li{list-style:none;display:flex;gap:.7rem;padding:.55rem 0;border-top:1px dashed var(--line);font-size:.9rem}
+.why li:first-of-type{border-top:0}
+.why li::before{content:"✓";color:var(--sig);font-weight:700}
+
+/* EPG experience */
+.epg{border:1px solid var(--line);border-radius:var(--r);overflow:hidden;background:var(--panel)}
+.epg-head{display:grid;grid-template-columns:200px 1fr;background:var(--panel2);border-bottom:1px solid var(--line);font-family:var(--mono);font-size:.68rem;color:var(--faint);letter-spacing:1px}
+.epg-head div{padding:.6rem 1.1rem}
+.epg-row{display:grid;grid-template-columns:200px 1fr;border-bottom:1px solid var(--line)}
+.epg-row:last-child{border-bottom:0}
+.epg-time{padding:1.4rem 1.1rem;font-family:var(--mono);font-size:.78rem;color:var(--dim);border-right:1px solid var(--line);background:rgba(0,0,0,.15)}
+.epg-time b{display:block;color:var(--text);font-size:.85rem}
+.live{display:inline-block;margin-top:.5rem;font-size:.62rem;font-weight:700;color:#14100a;background:var(--amber);padding:.12rem .45rem;border-radius:4px;letter-spacing:1px}
+.epg-prog{padding:1.4rem 1.5rem}
+.epg-prog h3{font-family:var(--head);font-size:1.12rem;font-weight:700}
+.epg-prog .co{color:var(--amber);font-weight:600;font-size:.9rem;margin:.1rem 0 .7rem}
+.epg-prog ul{padding-left:1.1rem;color:#c3cad3;font-size:.9rem}
+.epg-prog li{margin:.3rem 0}
+.epg-prog li::marker{color:var(--faint)}
+
+/* projects */
+.projects{display:grid;grid-template-columns:repeat(2,1fr);gap:1.2rem}
+.proj{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:1.5rem;display:flex;flex-direction:column;transition:.25s;position:relative}
+.proj:hover{border-color:#36404c;transform:translateY(-3px)}
+.proj .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:.8rem}
+.proj .num{font-family:var(--mono);font-size:.72rem;color:var(--amber)}
+.proj .plat{font-family:var(--mono);font-size:.66rem;color:var(--dim);border:1px solid var(--line);padding:.15rem .5rem;border-radius:5px}
+.proj h3{font-family:var(--head);font-size:1.12rem;font-weight:700;line-height:1.3;margin-bottom:.45rem}
+.proj > p{color:var(--dim);font-size:.88rem;margin-bottom:.8rem}
+.proj ul{padding-left:1.1rem;font-size:.86rem;color:#c3cad3;margin-bottom:1rem}
+.proj li{margin:.25rem 0}
+.proj li::marker{color:var(--faint)}
+.fix{margin-top:auto;border-left:3px solid var(--sig);background:rgba(63,224,181,.06);padding:.65rem .8rem;border-radius:0 8px 8px 0;font-size:.83rem;color:#c3cad3;margin-bottom:1rem}
+.fix b{color:var(--sig);font-family:var(--mono);font-size:.7rem;letter-spacing:.5px;display:block;margin-bottom:.15rem}
+.tags{display:flex;flex-wrap:wrap;gap:.35rem}
+.tags span{font-family:var(--mono);font-size:.66rem;color:var(--dim);background:var(--panel2);border:1px solid var(--line);padding:.18rem .5rem;border-radius:5px}
+.proj.wide{grid-column:span 2}
+.proj.wide ul{columns:2;column-gap:2rem}
+
+/* skills */
+.skills{display:grid;grid-template-columns:repeat(3,1fr);gap:1.2rem}
+.sk h3{font-family:var(--mono);font-size:.74rem;letter-spacing:1px;color:var(--amber);text-transform:uppercase;margin-bottom:.9rem}
+.chips{display:flex;flex-wrap:wrap;gap:.4rem}
+.chips span{font-size:.82rem;background:var(--panel2);border:1px solid var(--line);padding:.3rem .65rem;border-radius:7px}
+.chips span.hl{border-color:rgba(255,176,32,.4);color:var(--amber)}
+
+/* extras */
+.extras{display:grid;grid-template-columns:repeat(3,1fr);gap:1.2rem}
+.ex .ico{font-size:1.4rem;margin-bottom:.5rem}
+.ex h3{font-family:var(--head);font-size:1rem;margin-bottom:.4rem}
+.ex p{color:var(--dim);font-size:.88rem}
+
+/* contact */
+.contact{margin:5.5rem 0 3rem;border-radius:22px;padding:3rem;background:
+  linear-gradient(135deg,rgba(255,176,32,.12),rgba(255,176,32,.02) 50%,rgba(63,224,181,.06)),var(--panel);
+  border:1px solid rgba(255,176,32,.25);display:grid;grid-template-columns:1.1fr 1fr;gap:2.5rem;align-items:center}
+.contact h2{font-size:clamp(1.8rem,3.6vw,2.6rem);line-height:1.1}
+.contact p{color:var(--dim);margin:.8rem 0 0}
+.clist{display:grid;gap:.6rem}
+.citem{display:flex;align-items:center;gap:.9rem;background:rgba(11,13,16,.6);border:1px solid var(--line);border-radius:12px;padding:.85rem 1rem;transition:.2s}
+.citem:hover{border-color:var(--amber);transform:translateX(4px)}
+.citem svg{width:20px;height:20px;color:var(--amber);flex:none}
+.citem small{display:block;font-family:var(--mono);font-size:.64rem;color:var(--faint);letter-spacing:1px;text-transform:uppercase}
+.citem span{font-weight:600;font-size:.93rem;word-break:break-all}
+.copy{margin-left:auto;font-family:var(--mono);font-size:.66rem;color:var(--dim);border:1px solid var(--line);background:none;padding:.25rem .55rem;border-radius:6px;cursor:pointer}
+.copy:hover{color:var(--text);border-color:var(--dim)}
+
+footer{border-top:1px solid var(--line);padding:1.8rem 0 6rem;color:var(--faint);font-size:.8rem;font-family:var(--mono)}
+footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:1rem}
+kbd{font-family:var(--mono);font-size:.7rem;border:1px solid var(--line);border-bottom-width:2px;padding:.05rem .35rem;border-radius:4px;color:var(--dim)}
+
+/* mobile quick-contact dock */
+.dock{display:none}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%) translateY(20px);opacity:0;background:var(--amber);color:#14100a;font-weight:600;font-size:.85rem;padding:.5rem 1rem;border-radius:8px;transition:.25s;z-index:80;pointer-events:none}
+.toast.show{opacity:1;transform:translateX(-50%)}
+/* channel-change flash */
+.flash{position:fixed;top:80px;right:24px;z-index:70;font-family:var(--mono);font-weight:700;font-size:1.6rem;color:var(--amber);background:rgba(11,13,16,.9);border:1px solid var(--line);padding:.4rem .9rem;border-radius:8px;opacity:0;transition:opacity .2s;pointer-events:none;text-shadow:0 0 10px var(--amber-glow)}
+.flash.show{opacity:1}
+
+.rv{opacity:0;transform:translateY(22px);transition:opacity .6s ease,transform .6s ease}
+.rv.in{opacity:1;transform:none}
+
+@media (max-width:960px){
+  nav{display:none}
+  .hero{grid-template-columns:1fr;gap:2.5rem;padding-top:2.5rem}
+  .tvbox{max-width:520px}
+  .about,.contact{grid-template-columns:1fr}
+  .projects,.skills,.extras{grid-template-columns:1fr}
+  .proj.wide{grid-column:auto}
+  .proj.wide ul{columns:1}
+  .glance{grid-template-columns:repeat(2,1fr)}
+  .glance div:nth-child(2){border-right:0}
+  .glance div:nth-child(-n+2){border-bottom:1px solid var(--line)}
+  .contact{padding:2rem 1.4rem}
+}
+@media (max-width:640px){
+  .epg-head{display:none}
+  .epg-row{grid-template-columns:1fr}
+  .epg-time{border-right:0;border-bottom:1px solid var(--line);padding:.9rem 1.1rem}
+  .hire{display:none}
+  .dock{display:grid;grid-template-columns:repeat(3,1fr);position:fixed;left:10px;right:10px;bottom:10px;z-index:60;background:rgba(18,22,27,.95);backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+  .dock a{display:flex;flex-direction:column;align-items:center;gap:.15rem;padding:.6rem 0;font-size:.72rem;font-weight:600;color:var(--dim)}
+  .dock a:first-child{background:var(--amber);color:#14100a}
+  .dock svg{width:19px;height:19px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}.rv{opacity:1;transform:none}}
+</style>
 </head>
 <body>
-<canvas id="matrix"></canvas>
-<div class="particles" id="particles"></div>
-<nav>
-  <div class="nav-logo">&lt;Muruganantham /&gt;</div>
-  <ul class="nav-links">
-    <li><a href="#about">About</a></li>
-    <li><a href="#skills">Skills</a></li>
-    <li><a href="#projects">Projects</a></li>
-    <li><a href="#cas">CAS</a></li>
-    <li><a href="#stats">Stats</a></li>
-    <li><a href="#experience">Experience</a></li>
-    <li><a href="#contact">Contact</a></li>
-  </ul>
-</nav>
-<section id="hero">
-  <img src="https://avatars.githubusercontent.com/u/286297081?v=4" alt="Muruganantham M" class="hero-avatar" />
-  <h1 class="hero-name">Muruganantham M</h1>
-  <p class="hero-tagline">Embedded Systems Engineer · STB Middleware Specialist · DVB-C & CAS Integration Expert</p>
-  <div class="typing-wrapper">
-    <span id="typing-text"></span><span class="typing-cursor">|</span>
-  </div>
-  <div class="hero-buttons">
-    <a href="#projects" class="btn btn-primary">View My Work</a>
-    <a href="https://github.com/murugananthamworkcpu" target="_blank" class="btn btn-outline">GitHub</a>
-    <a href="https://www.linkedin.com/in/muruganantham-m-4658b932b/" target="_blank" class="btn btn-outline">LinkedIn</a>
-  </div>
-</section>
-<section id="about">
-  <div class="reveal">
-    <h2 class="section-title"><span class="accent">01.</span> About Me</h2>
-    <p class="section-sub">A glimpse into who I am</p>
-  </div>
-  <div class="about-grid reveal">
-    <div class="about-text">
-      <p>Hey there! I'm <span class="highlight">Muruganantham M</span>, a passionate Embedded Systems Engineer specializing in <span class="highlight">DVB-C Set-Top Box development</span> and middleware integration.</p>
-      <p>I architect and build <span class="highlight">STB GUI modules</span> for premium cable television platforms, working across multiple chipset vendors including <span class="highlight">MStar, ALi, and HiSilicon</span>. My expertise spans the full stack — from low-level <span class="highlight">Embedded C</span> and RTOS to modern cross-platform UI with <span class="highlight">Flutter/Dart</span>.</p>
-      <p>I've contributed to platforms serving <span class="highlight">500K+ active subscribers</span>, integrating CAS systems (Nagravision, CONAX, Irdeto), building EPG interfaces, and optimizing channel management systems. Currently expanding into cross-platform mobile and embedded UI development.</p>
-    </div>
-    <div class="about-stats">
-      <div class="stat-card">
-        <div class="stat-number" data-count="500">0</div>
-        <div class="stat-label">K+ Subscribers Served</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-number" data-count="4">0</div>
-        <div class="stat-label">Major STB Platforms</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-number" data-count="6">0</div>
-        <div class="stat-label">CAS Systems Integrated</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-number" data-count="60">0</div>
-        <div class="stat-label">FPS Flutter Streaming</div>
-      </div>
-    </div>
-  </div>
-</section>
-<section id="skills">
-  <div class="reveal">
-    <h2 class="section-title"><span class="accent">02.</span> Tech Stack</h2>
-    <p class="section-sub">Technologies & platforms I work with</p>
-  </div>
-  <div class="tech-grid reveal">
-    <div class="tech-item"><span class="tech-icon">X</span><span class="tech-name">Embedded C</span></div>
-    <div class="tech-item"><span class="tech-icon">|</span><span class="tech-name">Multithreading</span></div>
-    <div class="tech-item"><span class="tech-icon">T</span><span class="tech-name">eCOS RTOS</span></div>
-    <div class="tech-item"><span class="tech-icon">L</span><span class="tech-name">Embedded Linux</span></div>
-    <div class="tech-item"><span class="tech-icon">D</span><span class="tech-name">DVB-C</span></div>
-    <div class="tech-item"><span class="tech-icon">M</span><span class="tech-name">STB Middleware</span></div>
-    <div class="tech-item"><span class="tech-icon">E</span><span class="tech-name">EPG Systems</span></div>
-    <div class="tech-item"><span class="tech-icon">G</span><span class="tech-name">GUI Frameworks</span></div>
-    <div class="tech-item"><span class="tech-icon">F</span><span class="tech-name">Flutter/Dart</span></div>
-    <div class="tech-item"><span class="tech-icon">S</span><span class="tech-name">LinkedLists</span></div>
-    <div class="tech-item"><span class="tech-icon">R</span><span class="tech-name">Log Analysis</span></div>
-    <div class="tech-item"><span class="tech-icon">B</span><span class="tech-name">Root-Cause Debug</span></div>
-    <div class="tech-item"><span class="tech-icon">G</span><span class="tech-name">Git</span></div>
-    <div class="tech-item"><span class="tech-icon">C</span><span class="tech-name">Linux CLI</span></div>
-    <div class="tech-item"><span class="tech-icon">V</span><span class="tech-name">VS Code</span></div>
-    <div class="tech-item"><span class="tech-icon">P</span><span class="tech-name">MPEG2/4</span></div>
-  </div>
-</section>
-<section id="projects">
-  <div class="reveal">
-    <h2 class="section-title"><span class="accent">03.</span> Featured Projects</h2>
-    <p class="section-sub">Production platforms I've built & contributed to</p>
-  </div>
-  <div class="projects-grid reveal">
-    <div class="project-card">
-      <div class="project-name">Hathway DEN — DVB-C STB</div>
-      <div class="project-desc">Architected and developed STB GUI modules for premium DVB-C set-top boxes supporting MPEG2/MPEG4 codecs for SD and HD content delivery.</div>
-      <ul class="project-highlights">
-        <li>Served 500K+ active subscribers with 99.2% uptime</li>
-        <li>Integrated Nagravision CAS with playback restrictions & content protection</li>
-        <li>Built EPG list view with intelligent conflict resolution logic</li>
-        <li>Improved channel switching responsiveness by 35%</li>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-phone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></symbol>
+  <symbol id="i-wa" viewBox="0 0 24 24" fill="currentColor"><path d="M17.5 14.4c-.3-.1-1.8-.9-2-1-.3-.1-.5-.1-.7.1-.2.3-.8 1-.9 1.2-.2.2-.3.2-.6.1-.3-.1-1.3-.5-2.4-1.5-.9-.8-1.5-1.8-1.7-2.1-.2-.3 0-.5.1-.6l.4-.5c.2-.2.2-.3.3-.5.1-.2 0-.4 0-.5l-.9-2.2c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1.1 2.9 1.2 3.1c.1.2 2.1 3.2 5.1 4.5.7.3 1.3.5 1.7.6.7.2 1.4.2 1.9.1.6-.1 1.8-.7 2-1.4.3-.7.3-1.3.2-1.4-.1-.1-.3-.2-.6-.3zM12 21.8c-1.8 0-3.5-.5-5-1.4l-.4-.2-3.7 1 1-3.6-.2-.4A9.8 9.8 0 0 1 2.2 12C2.2 6.6 6.6 2.2 12 2.2c2.6 0 5.1 1 6.9 2.9a9.7 9.7 0 0 1 2.9 6.9c0 5.4-4.4 9.8-9.8 9.8zM20.5 3.5A11.8 11.8 0 0 0 12 0C5.4 0 .1 5.3.1 11.9c0 2.1.6 4.2 1.6 6L0 24l6.3-1.6c1.8 1 3.8 1.5 5.7 1.5 6.6 0 11.9-5.3 11.9-11.9 0-3.2-1.2-6.2-3.4-8.5z"/></symbol>
+  <symbol id="i-dl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></symbol>
+  <symbol id="i-in" viewBox="0 0 24 24" fill="currentColor"><path d="M20.4 20.5h-3.6v-5.6c0-1.3 0-3-1.8-3s-2.1 1.4-2.1 2.9v5.7H9.4V9h3.4v1.6c.5-.9 1.6-1.8 3.4-1.8 3.6 0 4.3 2.4 4.3 5.5v6.2zM5.3 7.4a2.1 2.1 0 1 1 0-4.2 2.1 2.1 0 0 1 0 4.2zM7.1 20.5H3.6V9h3.5v11.5zM22.2 0H1.8C.8 0 0 .8 0 1.7v20.6c0 .9.8 1.7 1.8 1.7h20.4c1 0 1.8-.8 1.8-1.7V1.7C24 .8 23.2 0 22.2 0z"/></symbol>
+  <symbol id="i-gh" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .3a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 0-.8.4-1.3.7-1.6-2.7-.3-5.5-1.3-5.5-6 0-1.2.5-2.3 1.3-3.1-.2-.4-.6-1.6 0-3.2 0 0 1-.3 3.4 1.2a11.5 11.5 0 0 1 6 0c2.3-1.5 3.3-1.2 3.3-1.2.6 1.6.2 2.8 0 3.2.9.8 1.3 1.9 1.3 3.2 0 4.6-2.8 5.6-5.5 5.9.5.4.9 1 .9 2.2v3.3c0 .3.1.7.8.6A12 12 0 0 0 12 .3"/></symbol>
+</svg>
+
+<header>
+  <div class="wrap bar">
+    <a href="#top" class="brand"><i class="led-dot"></i>MURUGANANTHAM.M</a>
+    <nav aria-label="Sections">
+      <ul>
+        <li><a href="#about" data-ch="1"><span>01</span>About</a></li>
+        <li><a href="#experience" data-ch="2"><span>02</span>Experience</a></li>
+        <li><a href="#projects" data-ch="3"><span>03</span>Projects</a></li>
+        <li><a href="#skills" data-ch="4"><span>04</span>Skills</a></li>
+        <li><a href="#more" data-ch="5"><span>05</span>Awards</a></li>
+        <li><a href="#contact" data-ch="6"><span>06</span>Contact</a></li>
       </ul>
-      <div class="project-tags">
-        <span class="project-tag">Embedded C</span>
-        <span class="project-tag">DVB-C</span>
-        <span class="project-tag">MPEG2/MPEG4</span>
-        <span class="project-tag">Nagravision CAS</span>
-        <span class="project-tag">EPG</span>
+    </nav>
+    <a class="hire" href="#contact">Hire me →</a>
+  </div>
+</header>
+
+<main class="wrap" id="top">
+
+  <!-- HERO -->
+  <div class="hero">
+    <div>
+      <div class="status"><i></i>Open to new opportunities · Bangalore / Relocation</div>
+      <h1>Muruganantham <em>M</em></h1>
+      <div class="role">Senior Embedded Software Engineer</div>
+      <p class="pitch">5+ years building <strong>Embedded C</strong> middleware and GUI for <strong>DVB-C Set-Top Boxes &amp; IRDs</strong> on MStar, ALi and HiSilicon. I integrate CAS, debug the hard field issues, and ship releases for major Indian cable operators.</p>
+      <div class="facts">
+        <div>EXP <b>5+ yrs</b></div>
+        <div>NOW <b>CAMNEX Innovation</b></div>
+        <div>LOC <b>Bangalore, IN</b></div>
       </div>
-      <div class="project-metric">+35% channel switching speed</div>
-    </div>
-    <div class="project-card">
-      <div class="project-name">SITI ALI HD — DVB-C STB</div>
-      <div class="project-desc">Implemented advanced channel management, bouquet-based filtering, and dynamic advertisement systems for DVB-C set-top boxes.</div>
-      <ul class="project-highlights">
-        <li>LCN-based channel search reducing navigation time by 40%</li>
-        <li>Multi-criteria sorting: frequency, symbol rate, LCN, service name</li>
-        <li>Dynamic ad display parsing TS data with JPEG/BMP/PNG rendering</li>
-        <li>15% memory footprint reduction in image rendering pipeline</li>
-      </ul>
-      <div class="project-tags">
-        <span class="project-tag">Embedded C</span>
-        <span class="project-tag">LCN</span>
-        <span class="project-tag">TS Parsing</span>
-        <span class="project-tag">Image Codecs</span>
-        <span class="project-tag">EPG</span>
-      </div>
-      <div class="project-metric">-40% channel navigation time</div>
-    </div>
-    <div class="project-card">
-      <div class="project-name">SUN DIRECT — Streaming STB</div>
-      <div class="project-desc">Developed comprehensive GUI screens and playback control suite for streaming set-top boxes with multi-resolution device support.</div>
-      <ul class="project-highlights">
-        <li>Full playback controls: play, pause, forward, rewind, bookmark</li>
-        <li>Remote-control input handling with less than 100ms response latency</li>
-        <li>Multi-resolution support: 720p, 1080p, 4K configurations</li>
-        <li>Seamless UI compatibility across diverse device profiles</li>
-      </ul>
-      <div class="project-tags">
-        <span class="project-tag">Embedded C</span>
-        <span class="project-tag">Streaming</span>
-        <span class="project-tag">4K Support</span>
-        <span class="project-tag">GUI</span>
-        <span class="project-tag">Remote Control</span>
-      </div>
-      <div class="project-metric">less than 100ms input latency</div>
-    </div>
-    <div class="project-card">
-      <div class="project-name">Camera Application — Flutter</div>
-      <div class="project-desc">Developed live view and playback UI screens using Flutter/Dart for real-time multimedia streaming across mobile and embedded devices.</div>
-      <ul class="project-highlights">
-        <li>Real-time streaming display achieving 60 FPS rendering</li>
-        <li>Cross-platform: Android, iOS, smartphones, tablets, embedded</li>
-        <li>Responsive design for diverse screen sizes and form factors</li>
-        <li>Optimized memory usage for embedded device constraints</li>
-      </ul>
-      <div class="project-tags">
-        <span class="project-tag">Flutter</span>
-        <span class="project-tag">Dart</span>
-        <span class="project-tag">Cross-Platform</span>
-        <span class="project-tag">Streaming</span>
-        <span class="project-tag">Real-time UI</span>
-      </div>
-      <div class="project-metric">60 FPS real-time rendering</div>
-    </div>
-  </div>
-</section>
-<section id="cas">
-  <div class="reveal">
-    <h2 class="section-title"><span class="accent">04.</span> CAS Integration</h2>
-    <p class="section-sub">Conditional Access Systems I've worked with</p>
-  </div>
-  <div class="cas-grid reveal">
-    <div class="cas-card">
-      <div class="cas-name">Nagravision</div>
-      <div class="cas-sub">Content Protection</div>
-    </div>
-    <div class="cas-card">
-      <div class="cas-name">CONAX</div>
-      <div class="cas-sub">Conditional Access</div>
-    </div>
-    <div class="cas-card">
-      <div class="cas-name">VMX</div>
-      <div class="cas-sub">Video Encryption</div>
-    </div>
-    <div class="cas-card">
-      <div class="cas-name">IRDETO</div>
-      <div class="cas-sub">DRM Solution</div>
-    </div>
-    <div class="cas-card">
-      <div class="cas-name">NSTV</div>
-      <div class="cas-sub">Access Control</div>
-    </div>
-    <div class="cas-card">
-      <div class="cas-name">KINGVON</div>
-      <div class="cas-sub">Smart Card Sys</div>
-    </div>
-  </div>
-</section>
-<section id="platforms">
-  <div class="reveal">
-    <h2 class="section-title"><span class="accent">05.</span> RTOS & Chipset Platforms</h2>
-    <p class="section-sub">Hardware platforms and real-time operating systems</p>
-  </div>
-  <div class="tech-grid reveal">
-    <div class="tech-item"><span class="tech-icon">!</span><span class="tech-name">eCOS RTOS</span></div>
-    <div class="tech-item"><span class="tech-icon">*</span><span class="tech-name">MStar / MLinux</span></div>
-    <div class="tech-item"><span class="tech-icon">#</span><span class="tech-name">ALi / TDS</span></div>
-    <div class="tech-item"><span class="tech-icon">%</span><span class="tech-name">HiSilicon / HiLinux</span></div>
-    <div class="tech-item"><span class="tech-icon">D</span><span class="tech-name">DVB-C Standard</span></div>
-    <div class="tech-item"><span class="tech-icon">M2</span><span class="tech-name">MPEG2 Codec</span></div>
-    <div class="tech-item"><span class="tech-icon">M4</span><span class="tech-name">MPEG4 Codec</span></div>
-    <div class="tech-item"><span class="tech-icon">J</span><span class="tech-name">JPEG/BMP/PNG</span></div>
-  </div>
-</section>
-<section id="stats">
-  <div class="reveal">
-    <h2 class="section-title"><span class="accent">06.</span> GitHub Activity</h2>
-    <p class="section-sub">My open-source footprint</p>
-  </div>
-  <div class="stats-row reveal">
-    <div class="stats-card">
-      <h3 style="font-size:.95rem;margin-bottom:.8rem;">Contribution Graph</h3>
-      <div class="contribution-graph" id="contribution-graph"></div>
-      <p style="font-size:.78rem;color:var(--text-dim);margin-top:.8rem;">Building in public — more repos coming soon!</p>
-    </div>
-    <div class="stats-card">
-      <h3 style="font-size:.95rem;margin-bottom:.8rem;">Profile Highlights</h3>
-      <p style="font-size:.8rem;color:var(--text-dim);margin-top:.5rem;">
-        Embedded C Expert · STB Architect · CAS Integrator · Flutter Developer
-      </p>
-      <a href="https://github.com/murugananthamworkcpu" target="_blank" class="btn btn-primary" style="margin-top:1rem;font-size:.8rem;">
-        Visit GitHub Profile
-      </a>
-    </div>
-  </div>
-</section>
-<section id="experience">
-  <div class="reveal">
-    <h2 class="section-title"><span class="accent">07.</span> Experience</h2>
-    <p class="section-sub">Professional journey & key contributions</p>
-  </div>
-  <div class="timeline reveal">
-    <div class="timeline-item">
-      <div class="timeline-dot"></div>
-      <div class="timeline-date">Hathway DEN — DVB-C STB</div>
-      <div class="timeline-title">STB GUI Module Architect</div>
-      <div class="timeline-company">MPEG2/MPEG4 SD & HD Platforms</div>
-      <div class="timeline-desc">
-        Architected GUI modules for premium DVB-C set-top boxes serving 500K+ subscribers. Integrated Nagravision CAS with 99.2% uptime.
-        Built EPG with conflict resolution, improving channel switching by 35%. Led end-to-end module integration and production releases.
+      <div class="cta">
+        <a class="btn pri" href="tel:+918838974696"><svg><use href="#i-phone"/></svg>Call +91 88389 74696</a>
+        <a class="btn" href="mailto:muruganantham07668@gmail.com?subject=Job%20opportunity%20for%20Embedded%20Software%20Engineer"><svg><use href="#i-mail"/></svg>Email me</a>
+        <a class="btn wa" href="https://wa.me/918838974696?text=Hi%20Muruganantham%2C%20I%20saw%20your%20portfolio%20and%20would%20like%20to%20discuss%20an%20opportunity." target="_blank" rel="noopener"><svg><use href="#i-wa"/></svg>WhatsApp</a>
+        <a class="btn" href="Muruganantham_M_Embedded_Software_Engineer_Resume.pdf" download><svg><use href="#i-dl"/></svg>Resume (PDF)</a>
       </div>
     </div>
-    <div class="timeline-item">
-      <div class="timeline-dot"></div>
-      <div class="timeline-date">SITI ALI HD — DVB-C STB</div>
-      <div class="timeline-title">Channel Management & Ad System Developer</div>
-      <div class="timeline-company">Advanced LCN & Bouquet Filtering</div>
-      <div class="timeline-desc">
-        Implemented LCN-based channel search reducing navigation time by 40%. Built multi-criteria sorting algorithms and dynamic advertisement
-        display system parsing TS data. Achieved 15% memory reduction in image rendering pipeline.
+
+    <div class="tvbox rv" aria-hidden="true">
+      <div class="tv">
+        <div class="screen">
+          <div class="osd-top"><span class="rec">● REC</span><span>DVB-C · 474 MHz · QAM256</span><span id="clock">--:--</span></div>
+          <div class="osd-code" id="code"></div>
+          <div class="mono-av">MM</div><img src="photo.jpg" alt="" onerror="this.remove()" />
+          <div class="banner">
+            <div class="ch">005</div>
+            <div class="t">Muruganantham M · Embedded C / STB</div>
+            <div class="n"><b>NOW</b> Senior Embedded SW Engineer &nbsp;·&nbsp; <b>NEXT</b> Your team?</div>
+            <div class="prog"><i></i></div>
+          </div>
+        </div>
       </div>
-    </div>
-    <div class="timeline-item">
-      <div class="timeline-dot"></div>
-      <div class="timeline-date">SUN DIRECT — Streaming STB</div>
-      <div class="timeline-title">GUI & Playback Control Developer</div>
-      <div class="timeline-company">Multi-Resolution Streaming Platform</div>
-      <div class="timeline-desc">
-        Developed comprehensive GUI screens (main menu, channel list, playback) with full control suite achieving less than 100ms latency.
-        Ensured seamless compatibility across 720p, 1080p, and 4K device configurations.
-      </div>
-    </div>
-    <div class="timeline-item">
-      <div class="timeline-dot"></div>
-      <div class="timeline-date">Camera Application</div>
-      <div class="timeline-title">Flutter/Dart Cross-Platform Developer</div>
-      <div class="timeline-company">Real-time Multimedia Streaming</div>
-      <div class="timeline-desc">
-        Developed live view and playback UI screens using Flutter/Dart achieving 60 FPS real-time rendering.
-        Ensured cross-device compatibility across Android, iOS, smartphones, tablets, and embedded devices.
-      </div>
+      <div class="stb"><span class="pw"></span><span class="seg" id="seg">5YRS</span><small>SIGNAL ▮▮▮▮▮</small></div>
     </div>
   </div>
-</section>
-<section id="contact">
-  <div class="reveal">
-    <h2 class="section-title"><span class="accent">08.</span> Get In Touch</h2>
-    <p class="section-sub">Let's connect and build something amazing together!</p>
+
+  <!-- AT A GLANCE -->
+  <div class="glance rv">
+    <div><b>5+</b><span>Years in Embedded C &amp; STB / IRD</span></div>
+    <div><b>3</b><span>SoC families: MStar, ALi, HiSilicon</span></div>
+    <div><b>5</b><span>CAS integrated: Nagra, Conax, Irdeto, VMX, NSTV</span></div>
+    <div><b>50%</b><span>Faster application load time</span></div>
   </div>
-  <div class="contact-grid reveal">
-    <a href="https://github.com/murugananthamworkcpu" target="_blank" class="contact-card">
-      <span class="icon">G</span>
-      <div class="label">GitHub</div>
-      <div class="value">@murugananthamworkcpu</div>
-    </a>
-    <a href="https://www.linkedin.com/in/muruganantham-m-4658b932b/" target="_blank" class="contact-card">
-      <span class="icon">L</span>
-      <div class="label">LinkedIn</div>
-      <div class="value">Muruganantham M</div>
-    </a>
-    <div class="contact-card">
-      <span class="icon">S</span>
-      <div class="label">Specialization</div>
-      <div class="value">Embedded C · DVB-C · STB</div>
+
+  <!-- ABOUT -->
+  <section id="about">
+    <div class="sh rv"><span class="chno">CH 01</span><h2>About me</h2></div>
+    <div class="about">
+      <div class="rv">
+        <p>I'm an Embedded Software Engineer with <strong>5+ years in Embedded C</strong> for <strong>Set-Top Box (STB) and Integrated Receiver Decoder (IRD)</strong> products in the digital cable (DVB-C) space.</p>
+        <p>I work on middleware, GUI and platform integration on RTOS and Linux-based platforms (<strong>eCOS, MLinux, TDS, HiLinux</strong>). I've integrated <strong>Conditional Access Systems</strong>, MPEG-2/MPEG-4 SD &amp; HD services, EPG, channel management and <strong>TRAI compliance</strong> features for major Indian cable operators, including Hathway, DEN, IMCL, SITI and Sun Direct.</p>
+        <p>I'm strong in pointers, data structures, multithreading and synchronization, and I'm the person teams call for <strong>high-priority customer issues</strong>. I handle the job end to end: requirements, development, releases, onsite support and direct customer communication.</p>
+      </div>
+      <div class="card why rv">
+        <h3>// Why teams hire me</h3>
+        <ul>
+          <li>Production releases shipped for major Indian cable operators</li>
+          <li>Hands-on with CAS: Nagravision, Conax, Irdeto, VMX, NSTV</li>
+          <li>Root-cause debugging with JTAG and log analysis</li>
+          <li>Customer-facing: onsite support for Hathway in Delhi</li>
+          <li>Mentors juniors and runs C / RTOS / GUI training sessions</li>
+          <li>Best Employee of the Month and of the Quarter (2022)</li>
+        </ul>
+      </div>
     </div>
-    <div class="contact-card">
-      <span class="icon">D</span>
-      <div class="label">Domain</div>
-      <div class="value">Set-Top Box · Middleware</div>
+  </section>
+
+  <!-- EXPERIENCE as EPG -->
+  <section id="experience">
+    <div class="sh rv"><span class="chno">CH 02</span><h2>Experience</h2><p>My career, laid out like a programme guide.</p></div>
+    <div class="epg rv">
+      <div class="epg-head"><div>TIME</div><div>PROGRAMME</div></div>
+      <div class="epg-row">
+        <div class="epg-time"><b>Apr 2026 – Present</b>Bangalore<br><span class="live">● LIVE</span></div>
+        <div class="epg-prog">
+          <h3>Senior Embedded Software Engineer</h3>
+          <div class="co">CAMNEX Innovation Pvt. Ltd.</div>
+          <ul>
+            <li>Embedded software development, debugging and customer issue resolution for STB / IRD products.</li>
+            <li>Module integration, software releases and production support.</li>
+            <li>GUI development, code reviews and technical guidance for team members.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="epg-row">
+        <div class="epg-time"><b>Aug 2021 – Mar 2026</b>Bangalore · 4 yrs 8 mos</div>
+        <div class="epg-prog">
+          <h3>Embedded Software Engineer: STB / IRD Middleware</h3>
+          <div class="co">OVT / Vimatch Pvt. Ltd.</div>
+          <ul>
+            <li>Developed and maintained middleware and GUI modules in Embedded C for DVB-C STBs on MStar, ALi and HiSilicon.</li>
+            <li>Owned customer and internal releases, module integration and bug fixing across multiple operator projects.</li>
+            <li>Resolved high-priority customer and field issues through code-level debugging and root cause analysis.</li>
+            <li>Provided onsite support for the Hathway project in Delhi and worked directly with customers on requirements.</li>
+            <li>Reviewed code, ran technical training on C, RTOS and GUI, and sat on internal interview panels.</li>
+            <li><strong>Cut application load time by 50%</strong> through performance optimization.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PROJECTS -->
+  <section id="projects">
+    <div class="sh rv"><span class="chno">CH 03</span><h2>Key projects</h2><p>Production set-top box software running in Indian homes.</p></div>
+    <div class="projects">
+      <article class="proj rv">
+        <div class="top"><span class="num">CH 101</span><span class="plat">MStar · eCOS / MLinux</span></div>
+        <h3>Hathway / DEN / IMCL: DVB-C Set-Top Box</h3>
+        <p>MPEG-2/4 SD &amp; HD tuner product with Nagravision CAS, deployed by major cable operators.</p>
+        <ul>
+          <li>Owned releases, module integration and customer bug resolution</li>
+          <li>TRAI recording &amp; playback features, CAS-based playback restrictions</li>
+          <li>OSD messages and fingerprinting, including during playback</li>
+          <li>EPG list view with record/view scheduling and conflict checks</li>
+          <li>Full menu redesign to customer format (assets made in Photoshop) and QR code integration</li>
+        </ul>
+        <div class="fix"><b>CHALLENGE → SOLUTION</b>Enforcing TRAI and operator content-protection rules. I drove playback restrictions, OSD and fingerprinting directly from CAS data.</div>
+        <div class="tags"><span>Embedded C</span><span>Nagravision</span><span>NSTV</span><span>DVB-C</span><span>JTAG</span></div>
+      </article>
+
+      <article class="proj rv">
+        <div class="top"><span class="num">CH 102</span><span class="plat">ALi · TDS RTOS</span></div>
+        <h3>SITI ALI HD: DVB-C Set-Top Box (Middleware)</h3>
+        <p>Single-chip MPEG-2/4 SD &amp; HD tuner product with Conax CAS and VMX.</p>
+        <ul>
+          <li>LCN channel search and bouquet / favourite-group service filtering</li>
+          <li>Channel sorting by frequency, symbol rate, LCN and name</li>
+          <li>Ads parsed from the Transport Stream and shown in menus</li>
+          <li>Front-panel repeat-key support built without chip-vendor help</li>
+          <li>Global / per-service volume, timer alerts and EPG list view</li>
+        </ul>
+        <div class="fix"><b>CHALLENGE → SOLUTION</b>Boot-up ads had to show before the main app loaded. I extended the loader with JPEG/BMP/PNG decoding.</div>
+        <div class="tags"><span>Embedded C</span><span>Conax</span><span>VMX</span><span>MPEG-2 TS</span><span>Image decoders</span></div>
+      </article>
+
+      <article class="proj rv">
+        <div class="top"><span class="num">CH 103</span><span class="plat">HiSilicon · HiLinux</span></div>
+        <h3>Sun Direct: Streaming STB Application</h3>
+        <p>GUI for browsing and playing streaming channels and content on a set-top box.</p>
+        <ul>
+          <li>Main menu, channel list and playback screens with smooth navigation</li>
+          <li>Channel categories, search and real-time live list updates</li>
+          <li>Play / pause / forward / rewind across resolutions and remotes</li>
+        </ul>
+        <div class="tags"><span>Embedded C</span><span>HiLinux</span><span>STB GUI</span><span>RCU input</span></div>
+      </article>
+
+      <article class="proj rv">
+        <div class="top"><span class="num">CH 104</span><span class="plat">Flutter · Dart</span></div>
+        <h3>Orient View: Camera Application GUI</h3>
+        <p>Live view, playback and user controls for a camera product (Nov 2023 onwards).</p>
+        <ul>
+          <li>Designed and built the complete application GUI</li>
+          <li>Responsive layouts and navigation that stay consistent across screen sizes</li>
+          <li>Real-time data display</li>
+        </ul>
+        <div class="tags"><span>Flutter</span><span>Dart</span><span>GUI</span></div>
+      </article>
+
+      <article class="proj wide rv">
+        <div class="top"><span class="num">CH 105</span><span class="plat">Multiple operator projects</span></div>
+        <h3>Additional STB features</h3>
+        <ul>
+          <li>AV blocking on Network ID mismatch in the incoming stream</li>
+          <li>Irdeto CAS commands implemented to customer spec</li>
+          <li>Browser-style navigation history for services and menus</li>
+          <li>Analysed customer reference-box clone data to drive menu changes</li>
+        </ul>
+        <div class="tags"><span>Embedded C</span><span>Irdeto</span><span>DVB-C</span><span>STB Middleware</span></div>
+      </article>
+    </div>
+  </section>
+
+  <!-- SKILLS -->
+  <section id="skills">
+    <div class="sh rv"><span class="chno">CH 04</span><h2>Technical skills</h2></div>
+    <div class="skills">
+      <div class="card sk rv"><h3>Languages &amp; systems</h3><div class="chips">
+        <span class="hl">C</span><span class="hl">Embedded C</span><span>Pointers &amp; memory</span><span>Linked lists</span><span class="hl">Multithreading</span><span>Mutex / Semaphore</span><span>Dart</span>
+      </div></div>
+      <div class="card sk rv"><h3>OS / RTOS</h3><div class="chips">
+        <span class="hl">eCOS</span><span class="hl">Embedded Linux</span><span>MLinux (MStar)</span><span>TDS (ALi)</span><span>HiLinux (HiSilicon)</span><span>Linux CLI</span>
+      </div></div>
+      <div class="card sk rv"><h3>Hardware</h3><div class="chips">
+        <span class="hl">MStar SoC</span><span class="hl">ALi SoC</span><span class="hl">HiSilicon SoC</span><span>Microcontrollers</span><span>Front panel / keys</span>
+      </div></div>
+      <div class="card sk rv"><h3>Broadcast domain</h3><div class="chips">
+        <span class="hl">DVB-C</span><span>MPEG-2 / MPEG-4</span><span>ISO/IEC 13818-1 TS</span><span>EPG</span><span>LCN</span><span>Bouquets</span><span>Recording &amp; PVR</span><span>OSD</span>
+      </div></div>
+      <div class="card sk rv"><h3>Conditional access</h3><div class="chips">
+        <span class="hl">Nagravision</span><span class="hl">Conax</span><span class="hl">Irdeto</span><span>VMX</span><span>NSTV</span><span>Fingerprinting</span>
+      </div></div>
+      <div class="card sk rv"><h3>Debug &amp; tools</h3><div class="chips">
+        <span class="hl">JTAG</span><span>Root cause analysis</span><span>Git</span><span>Source Insight</span><span>Araxis Merge</span><span>Hex Workshop</span><span>LDRA</span><span>Mantis</span><span>Redmine</span><span>Photoshop</span>
+      </div></div>
+    </div>
+  </section>
+
+  <!-- AWARDS / EDU -->
+  <section id="more">
+    <div class="sh rv"><span class="chno">CH 05</span><h2>Awards &amp; education</h2></div>
+    <div class="extras">
+      <div class="card ex rv"><div class="ico">🏆</div><h3>Best Employee of the Quarter</h3><p>2022 · OVT / Vimatch</p></div>
+      <div class="card ex rv"><div class="ico">⭐</div><h3>Best Employee of the Month</h3><p>June 2022 · OVT / Vimatch</p></div>
+      <div class="card ex rv"><div class="ico">🎓</div><h3>BCA, Computer Applications</h3><p>VHNSN College, Madurai Kamaraj University · 2020<br>English (Professional) · Tamil (Native)</p></div>
+    </div>
+  </section>
+
+  <!-- CONTACT -->
+  <div class="contact rv" id="contact">
+    <div>
+      <span class="chno">CH 06</span>
+      <h2 style="margin-top:1rem">Hiring for embedded, STB or middleware roles?</h2>
+      <p>Call or WhatsApp me directly. I usually reply the same day. You can also download my resume and share it with your hiring manager.</p>
+      <div class="cta" style="margin-top:1.5rem">
+        <a class="btn pri" href="tel:+918838974696"><svg><use href="#i-phone"/></svg>Call now</a>
+        <a class="btn" href="Muruganantham_M_Embedded_Software_Engineer_Resume.pdf" download><svg><use href="#i-dl"/></svg>Download resume</a>
+      </div>
+    </div>
+    <div class="clist">
+      <a class="citem" href="tel:+918838974696"><svg><use href="#i-phone"/></svg><div><small>Phone</small><span>+91 88389 74696</span></div><button class="copy" data-copy="+918838974696">COPY</button></a>
+      <a class="citem" href="mailto:muruganantham07668@gmail.com"><svg><use href="#i-mail"/></svg><div><small>Email</small><span>muruganantham07668@gmail.com</span></div><button class="copy" data-copy="muruganantham07668@gmail.com">COPY</button></a>
+      <a class="citem" href="https://wa.me/918838974696" target="_blank" rel="noopener"><svg><use href="#i-wa"/></svg><div><small>WhatsApp</small><span>Message me</span></div></a>
+      <a class="citem" href="https://www.linkedin.com/in/muruganantham-m-4658b932b/" target="_blank" rel="noopener"><svg><use href="#i-in"/></svg><div><small>LinkedIn</small><span>in/muruganantham-m</span></div></a>
+      <a class="citem" href="https://github.com/murugananthamworkcpu" target="_blank" rel="noopener"><svg><use href="#i-gh"/></svg><div><small>GitHub</small><span>@murugananthamworkcpu</span></div></a>
     </div>
   </div>
-</section>
+</main>
+
 <footer>
-  <p>Built with <span class="heart">&hearts;</span> by <strong>Muruganantham M</strong> · 2025</p>
-  <p style="margin-top:.4rem;font-size:.72rem;color:var(--text-dim);">Designed & coded from scratch</p>
+  <div class="wrap">
+    <span>© <span id="yr">2026</span> Muruganantham M · Bangalore, India</span>
+    <span>Tip: press <kbd>1</kbd>–<kbd>6</kbd> to change channel</span>
+  </div>
 </footer>
+
+<div class="dock" aria-label="Quick contact">
+  <a href="tel:+918838974696"><svg><use href="#i-phone"/></svg>Call</a>
+  <a href="https://wa.me/918838974696" target="_blank" rel="noopener"><svg><use href="#i-wa"/></svg>WhatsApp</a>
+  <a href="mailto:muruganantham07668@gmail.com"><svg><use href="#i-mail"/></svg>Email</a>
+</div>
+<div class="toast" id="toast">Copied</div>
+<div class="flash" id="flash">CH 01</div>
+
 <script>
-  (function() {
-    var canvas = document.getElementById('matrix');
-    var ctx = canvas.getContext('2d');
-    canvas.width = window.innerWidth;
-    canvas.height = window.innerHeight;
-    var chars = '0123456789ABCDEFabcdef void int char return if else for while struct enum typedef static sizeof malloc free NULL printf scanf'.split('');
-    var fontSize = 14;
-    var columns = Math.floor(canvas.width / fontSize);
-    var drops = Array(columns).fill(1);
-    function draw() {
-      ctx.fillStyle = 'rgba(10,10,15,0.05)';
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-      ctx.fillStyle = '#00f0ff';
-      ctx.font = fontSize + 'px Fira Code';
-      for (var i = 0; i < drops.length; i++) {
-        var text = chars[Math.floor(Math.random() * chars.length)];
-        ctx.fillText(text, i * fontSize, drops[i] * fontSize);
-        if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) drops[i] = 0;
-        drops[i]++;
-      }
+(function(){
+  document.getElementById('yr').textContent=new Date().getFullYear();
+
+  // live clock on TV OSD
+  var clock=document.getElementById('clock');
+  function tick(){var d=new Date();clock.textContent=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');}
+  tick();setInterval(tick,15000);
+
+  // typed code on TV screen
+  var lines=[
+    '<span class="k">static int</span> stb_init(void) {',
+    '  tuner_lock(474, QAM256);',
+    '  cas_attach(CAS_NAGRA);',
+    '  epg_parse(&amp;eit);',
+    '  gui_show(MENU_MAIN);',
+    '  <span class="k">return</span> STB_OK; <span style="opacity:.5">// 0 bugs</span>',
+    '}'
+  ];
+  var code=document.getElementById('code'),i=0,reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function addLine(){
+    if(i<lines.length){code.innerHTML+=lines[i++]+'<br>';setTimeout(addLine,reduce?0:420);}
+    else setTimeout(function(){code.innerHTML='';i=0;addLine();},reduce?1e9:4000);
+  }
+  addLine();
+
+  // front-panel LED cycles
+  var seg=document.getElementById('seg'),segs=['5YRS','C   ','STB ','DVBC','HIRE'],s=0;
+  if(!reduce)setInterval(function(){s=(s+1)%segs.length;seg.textContent=segs[s];},1800);
+
+  // reveal on scroll
+  var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}});},{threshold:.12});
+  document.querySelectorAll('.rv').forEach(function(el){io.observe(el);});
+
+  // active nav
+  var links=document.querySelectorAll('nav a'),ids=['about','experience','projects','skills','more','contact'];
+  var so=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){links.forEach(function(a){a.classList.toggle('on',a.getAttribute('href')==='#'+e.target.id);});}});},{rootMargin:'-45% 0px -50% 0px'});
+  ids.forEach(function(id){var el=document.getElementById(id);if(el)so.observe(el);});
+
+  // remote-control: number keys change channel
+  var flash=document.getElementById('flash'),ft;
+  document.addEventListener('keydown',function(e){
+    if(e.target.matches('input,textarea')||e.ctrlKey||e.metaKey||e.altKey)return;
+    var n=parseInt(e.key,10);
+    if(n>=1&&n<=6){
+      document.getElementById(ids[n-1]).scrollIntoView({behavior:reduce?'auto':'smooth'});
+      flash.textContent='CH 0'+n;flash.classList.add('show');clearTimeout(ft);ft=setTimeout(function(){flash.classList.remove('show');},900);
     }
-    setInterval(draw, 50);
-    window.addEventListener('resize', function() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; });
-  })();
-  (function() {
-    var container = document.getElementById('particles');
-    var colors = ['#00f0ff', '#a855f7', '#ff2d95', '#39ff14'];
-    for (var i = 0; i < 20; i++) {
-      var p = document.createElement('div');
-      p.className = 'particle';
-      var size = Math.random() * 4 + 2;
-      p.style.width = size + 'px';
-      p.style.height = size + 'px';
-      p.style.left = Math.random() * 100 + '%';
-      p.style.background = colors[Math.floor(Math.random() * colors.length)];
-      p.style.animationDuration = (Math.random() * 15 + 10) + 's';
-      p.style.animationDelay = (Math.random() * 10) + 's';
-      container.appendChild(p);
-    }
-  })();
-  (function() {
-    var phrases = [
-      '> compiling embedded_stb.c ...',
-      '> initializing DVB-C middleware ...',
-      '> loading Nagravision CAS module ...',
-      '> EPG data parsed successfully',
-      '> flutter run --release ... done!',
-      '> git commit -m "fix: channel switch latency"',
-      '> 500K+ subscribers served'
-    ];
-    var el = document.getElementById('typing-text');
-    var phraseIdx = 0, charIdx = 0, deleting = false;
-    function tick() {
-      var current = phrases[phraseIdx];
-      if (!deleting) {
-        el.textContent = current.substring(0, charIdx + 1);
-        charIdx++;
-        if (charIdx === current.length) { setTimeout(function() { deleting = true; tick(); }, 2200); return; }
-        setTimeout(tick, 55 + Math.random() * 35);
-      } else {
-        el.textContent = current.substring(0, charIdx - 1);
-        charIdx--;
-        if (charIdx === 0) { deleting = false; phraseIdx = (phraseIdx + 1) % phrases.length; setTimeout(tick, 400); return; }
-        setTimeout(tick, 25);
-      }
-    }
-    tick();
-  })();
-  (function() {
-    var reveals = document.querySelectorAll('.reveal');
-    var observer = new IntersectionObserver(function(entries) {
-      entries.forEach(function(e) { if (e.isIntersecting) e.target.classList.add('visible'); });
-    }, { threshold: 0.1 });
-    reveals.forEach(function(r) { observer.observe(r); });
-  })();
-  (function() {
-    var counters = document.querySelectorAll('[data-count]');
-    var observer = new IntersectionObserver(function(entries) {
-      entries.forEach(function(e) {
-        if (e.isIntersecting) {
-          var target = +e.target.getAttribute('data-count');
-          var current = 0;
-          var increment = target / 60;
-          var timer = setInterval(function() {
-            current += increment;
-            if (current >= target) { current = target; clearInterval(timer); }
-            e.target.textContent = Math.floor(current) + (target >= 100 ? 'K+' : '+');
-          }, 20);
-          observer.unobserve(e.target);
-        }
+  });
+
+  // copy buttons
+  var toast=document.getElementById('toast'),tt;
+  document.querySelectorAll('.copy').forEach(function(b){
+    b.addEventListener('click',function(e){
+      e.preventDefault();e.stopPropagation();
+      navigator.clipboard.writeText(b.dataset.copy).then(function(){
+        toast.textContent='Copied '+b.dataset.copy;toast.classList.add('show');clearTimeout(tt);tt=setTimeout(function(){toast.classList.remove('show');},1600);
       });
-    }, { threshold: 0.5 });
-    counters.forEach(function(c) { observer.observe(c); });
-  })();
-  (function() {
-    var graph = document.getElementById('contribution-graph');
-    for (var i = 0; i < 196; i++) {
-      var dot = document.createElement('div');
-      var levels = [0,0,0,1,1,2,2,3,4];
-      dot.className = 'contribution-dot level-' + levels[Math.floor(Math.random()*9)];
-      dot.title = Math.floor(Math.random() * 12) + ' contributions';
-      graph.appendChild(dot);
-    }
-  })();
+    });
+  });
+})();
 </script>
 </body>
 </html>
